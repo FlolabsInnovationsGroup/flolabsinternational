@@ -27,6 +27,8 @@ type ProjectCardProps = {
   eagerImage?: boolean;
   /** Grid listing: show external site link when `project.siteUrl` is set. */
   showExternalLink?: boolean;
+  /** Outline level of the card title (same styling either way): h2 directly under a page h1. */
+  headingLevel?: "h2" | "h3";
 };
 
 function ProjectCardCta({
@@ -68,7 +70,10 @@ export function ProjectCard({
   decorative = false,
   eagerImage = false,
   showExternalLink = false,
+  headingLevel = "h3",
 }: ProjectCardProps) {
+  const Heading = headingLevel;
+
   return (
     <article
       className={`${layout === "grid" ? cardShellGridClass : cardShellCarouselClass} ${layoutClass[layout]}`}
@@ -95,13 +100,13 @@ export function ProjectCard({
         </div>
       ) : null}
 
-      <h3
+      <Heading
         className={`min-w-0 text-balance text-base font-semibold uppercase leading-snug tracking-[0.2em] [font-family:var(--font-inter),Arial,Helvetica,sans-serif] ${
           layout === "grid" ? "text-foreground dark:text-white" : "text-white"
         }`}
       >
         {project.name}
-      </h3>
+      </Heading>
       <p
         className={`mt-3 min-w-0 flex-1 text-pretty text-sm font-normal leading-relaxed [font-family:var(--font-inter),Arial,Helvetica,sans-serif] ${
           layout === "grid" ? "text-muted dark:text-white/82" : "text-white/82"

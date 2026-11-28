@@ -46,8 +46,14 @@ export const siteMetadata = {
   },
 };
 
+/** Search results cut titles at roughly 60 characters. */
+const MAX_TITLE_LENGTH = 60;
+
 type PageMetadataInput = {
-  /** Page title without the brand suffix (the root template adds it). Omit for the home page. */
+  /**
+   * Page title without the brand suffix (the root template adds it). Omit for the home page.
+   * The suffix is dropped when it would push the title past MAX_TITLE_LENGTH.
+   */
   title?: string;
   description: string;
   /** Path relative to SITE_URL, e.g. "/about". Used for canonical and og:url. */
@@ -64,10 +70,12 @@ export function pageMetadata({
   openGraph,
   robots,
 }: PageMetadataInput): Metadata {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_TITLE;
+  const brandedTitle = title ? `${title} | ${SITE_NAME}` : SITE_TITLE;
+  const keepBrand = !title || brandedTitle.length <= MAX_TITLE_LENGTH;
+  const fullTitle = keepBrand ? brandedTitle : title;
 
   return {
-    ...(title ? { title } : {}),
+    ...(title ? { title: keepBrand ? title : { absolute: title } } : {}),
     description,
     alternates: { canonical: path },
     openGraph: {

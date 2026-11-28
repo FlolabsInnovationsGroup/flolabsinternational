@@ -44,9 +44,10 @@ export function InternshipCard({ internship }: InternshipCardProps) {
       aria-label={`View ${internship.title}`}
       className={`${cardShellGridClass} w-full min-h-[11rem] sm:min-h-[12rem]`}
     >
-      <h3 className={projectPanelHeadingClass}>
+      {/* h2: cards sit directly under the /internships page h1. */}
+      <h2 className={projectPanelHeadingClass}>
         <span className="line-clamp-3">{internship.title}</span>
-      </h3>
+      </h2>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         <span className={statusBadgeClass(internship.status)}>{internship.status}</span>

@@ -27,9 +27,10 @@ type BlogCardProps = {
 export function BlogCard({ post }: BlogCardProps) {
   return (
     <article className={`${cardShellGridClass} w-full min-h-[20rem] sm:min-h-[21rem]`}>
-      <h3 className={titleClass}>
+      {/* h2: cards sit directly under the /blogs page h1. */}
+      <h2 className={titleClass}>
         <span className="line-clamp-3">{post.title}</span>
-      </h3>
+      </h2>
 
       <div className="mt-3 space-y-1">
         <p className={metaClass}>{post.author}</p>

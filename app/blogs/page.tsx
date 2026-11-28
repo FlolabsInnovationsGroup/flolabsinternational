@@ -5,7 +5,7 @@ import { blogPosts } from "@/lib/site-data";
 import { pageMetadata } from "@/lib/site-metadata";
 
 export const metadata = pageMetadata({
-  title: "Blog: AI, Robotics and Internship Insights",
+  title: "AI, Robotics and Internship Blog",
   description:
     "Explore AI breakthroughs, internships, and emerging tech trends, written for students, professionals, and curious minds ready to stay ahead.",
   path: "/blogs",

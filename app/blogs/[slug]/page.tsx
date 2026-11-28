@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props) {
   if (!post) notFound();
 
   return pageMetadata({
-    title: post.title,
+    title: post.metaTitle ?? post.title,
     description: truncateText(post.excerpt),
     path: `/blogs/${post.slug}`,
     openGraph: {

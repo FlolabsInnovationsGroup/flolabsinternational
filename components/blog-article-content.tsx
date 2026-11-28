@@ -11,18 +11,21 @@ const headingH3Class =
   "mt-0 text-3xl font-semibold tracking-tight text-foreground dark:text-white sm:text-4xl";
 const headingH4Class = "mt-0 text-2xl font-semibold text-foreground dark:text-white";
 
-/** Spacing between blocks: extra margin only before headings / section blocks, tight stacking for body paragraphs. */
+/**
+ * Spacing between blocks: extra margin only before headings / section blocks, tight stacking for body paragraphs.
+ * Heading spacing keys off `data-heading` (the visual level), not the tag, which follows the page outline.
+ */
 const articleStackClass = [
   "break-words",
   // Normal paragraphs: closer together (no global space-y on the article).
   "[&>p+p]:mt-5",
   // Section titles (semibold headings): more air above when not the first node.
-  "[&>h2:not(:first-child)]:mt-14",
-  "[&>h3:not(:first-child)]:mt-12",
-  "[&>h4:not(:first-child)]:mt-11",
+  "[&>[data-heading=h2]:not(:first-child)]:mt-14",
+  "[&>[data-heading=h3]:not(:first-child)]:mt-12",
+  "[&>[data-heading=h4]:not(:first-child)]:mt-11",
   // Space after a heading into body text or lists.
-  "[&>h2+p]:mt-7 [&>h3+p]:mt-7 [&>h4+p]:mt-7",
-  "[&>h2+ul]:mt-6 [&>h3+ul]:mt-6 [&>h4+ul]:mt-6",
+  "[&>[data-heading]+p]:mt-7",
+  "[&>[data-heading]+ul]:mt-6",
   "[&>p+ul]:mt-6 [&>ul+p]:mt-6 [&>ul+ul]:mt-6",
   // FAQ / disclosure blocks.
   "[&>details:not(:first-child)]:mt-9",
@@ -166,6 +169,24 @@ export function BlogArticleContent({ post }: BlogArticleContentProps) {
   let inFaqSection = false;
   let inNumberedProjectSection = false;
 
+  const headingClassByLevel = { 2: headingH2Class, 3: headingH3Class, 4: headingH4Class } as const;
+  // The post title above the article is the page h1.
+  let outlineLevel = 1;
+  /**
+   * Looks and spacing follow the content's own level (`data-heading`). The tag never goes more
+   * than one level below the previous heading (h1 -> h3 renders as h1 -> h2), so the page
+   * outline has no skipped levels.
+   */
+  const pushHeading = (key: string, level: 2 | 3 | 4, children: ReactNode) => {
+    outlineLevel = Math.min(level, outlineLevel + 1);
+    const Tag = `h${outlineLevel}` as "h2" | "h3" | "h4";
+    articleNodes.push(
+      <Tag key={key} data-heading={`h${level}`} className={headingClassByLevel[level]}>
+        {children}
+      </Tag>,
+    );
+  };
+
   while (index < contentLines.length) {
     const rawLine = contentLines[index];
     const line = rawLine.trim();
@@ -190,33 +211,21 @@ export function BlogArticleContent({ post }: BlogArticleContentProps) {
     }
 
     if (projectSubheadingRegex.test(line) && inNumberedProjectSection) {
-      articleNodes.push(
-        <h4 key={`${post.slug}-${line}-${index}`} className={headingH4Class}>
-          {line}
-        </h4>,
-      );
+      pushHeading(`${post.slug}-${line}-${index}`, 4, line);
       index += 1;
       continue;
     }
 
     if (isImplicitSectionHeading(line, index, inFaqSection)) {
       inNumberedProjectSection = false;
-      articleNodes.push(
-        <h2 key={`${post.slug}-${line}-${index}`} className={headingH2Class}>
-          {getInlineNodes(line)}
-        </h2>,
-      );
+      pushHeading(`${post.slug}-${line}-${index}`, 2, getInlineNodes(line));
       index += 1;
       continue;
     }
 
     if (numberedHeadingRegex.test(line)) {
       inNumberedProjectSection = /^\d+\.\s/.test(line) && line.length < 120;
-      articleNodes.push(
-        <h3 key={`${post.slug}-${line}-${index}`} className={headingH3Class}>
-          {getInlineNodes(line)}
-        </h3>,
-      );
+      pushHeading(`${post.slug}-${line}-${index}`, 3, getInlineNodes(line));
       index += 1;
       continue;
     }
@@ -224,28 +233,9 @@ export function BlogArticleContent({ post }: BlogArticleContentProps) {
     const markdownHeadingMatch = line.match(markdownHeadingRegex);
     if (markdownHeadingMatch) {
       const [, hashes, title] = markdownHeadingMatch;
-      const level = hashes.length;
-
-      if (level === 1) {
-        articleNodes.push(
-          <h2 key={`${post.slug}-${line}-${index}`} className={headingH2Class}>
-            {title}
-          </h2>,
-        );
-      } else if (level === 2) {
-        articleNodes.push(
-          <h3 key={`${post.slug}-${line}-${index}`} className={headingH3Class}>
-            {title}
-          </h3>,
-        );
-      } else {
-        articleNodes.push(
-          <h4 key={`${post.slug}-${line}-${index}`} className={headingH4Class}>
-            {title}
-          </h4>,
-        );
-      }
-
+      // "#" -> h2 look, "##" -> h3 look, "###" -> h4 look.
+      const level = Math.min(hashes.length + 1, 4) as 2 | 3 | 4;
+      pushHeading(`${post.slug}-${line}-${index}`, level, title);
       index += 1;
       continue;
     }
@@ -294,11 +284,7 @@ export function BlogArticleContent({ post }: BlogArticleContentProps) {
     }
 
     if (faqHeadingRegex.test(line)) {
-      articleNodes.push(
-        <h2 key={`${post.slug}-${line}-${index}`} className={headingH2Class}>
-          {line}
-        </h2>,
-      );
+      pushHeading(`${post.slug}-${line}-${index}`, 2, line);
       index += 1;
       continue;
     }

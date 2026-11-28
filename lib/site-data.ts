@@ -347,6 +347,8 @@ export type RelatedArticle = {
 export type BlogPost = {
   slug: string;
   title: string;
+  /** Shorter <title> for search results when `title` runs past ~60 characters. Not shown on the page. */
+  metaTitle?: string;
   author: string;
   date: string;
   tags: string[];
@@ -363,6 +365,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "robots-as-a-service-future-of-affordable-automation-2025",
     title: "Robots as a Service: The Future of Affordable Automation in 2025",
+    metaTitle: "Robots as a Service (RaaS): Affordable Automation in 2025",
     author: "FloLabs Robotics & Automation Team",
     date: "September 11, 2025",
     tags: ["AI", "AI internship", "AI-Robotics"],
@@ -468,8 +471,8 @@ Entertainment: AI-driven games, creative robotics, interactive installations
 The future of AI and robotics is reshaping every part of society, and this momentum is only accelerating.
 
 How FloLabs Is Preparing the Next Generation for the Future of AI and Robotics
-At FloLabs, we believe the future belongs to curious creators. That’s why we combine AI education, hands-on robotics, and [real-world projects](https://flolabs.international/projects) for students and interns around the globe. Whether you're a beginner or an innovator, our goal is to empower you to shape the future through learning by doing.
-Explore how you can get involved: [https://flolabs.international](https://flolabs.international)
+At FloLabs, we believe the future belongs to curious creators. That’s why we combine AI education, hands-on robotics, and [real-world projects](https://www.flolabs.international/projects) for students and interns around the globe. Whether you're a beginner or an innovator, our goal is to empower you to shape the future through learning by doing.
+Explore how you can get involved: [https://flolabs.international](https://www.flolabs.international/)
 
 Frequently Asked Questions (FAQ)
 What is the future of AI and robotics?
@@ -546,7 +549,7 @@ VI. The Future of AI and Humanoid Robotics: Collaborative Innovation
 Connection: Together, they form a complete system. [AI is the brain, the robot is the body, and together they give machines the ability to perceive, learn, and adapt to real-world environments](https://www.cnbc.com/2024/05/08/how-generative-chatgpt-like-ai-is-accelerating-humanoid-robots.html).
 
 ## Why Does It Matter
-The research behind this report is based on expert statements, research papers, and the industry at large. [FloLabs International has set the bar for real-world AI and robotics internships through hands-on projects that build skills across software, hardware, and ethics](https://flolabs.international/projects/). [Their work combines theory with practice](https://www.forbes.com/councils/forbestechcouncil/2024/12/30/where-ai-meets-the-physical-world-the-rise-of-humanoid-robots/).
+The research behind this report is based on expert statements, research papers, and the industry at large. [FloLabs International has set the bar for real-world AI and robotics internships through hands-on projects that build skills across software, hardware, and ethics](https://www.flolabs.international/projects). [Their work combines theory with practice](https://www.forbes.com/councils/forbestechcouncil/2024/12/30/where-ai-meets-the-physical-world-the-rise-of-humanoid-robots/).
 
 ## Conclusion
 The fusion of generative AI and humanoid robots is creating a world where intelligent systems not only think creatively but also act purposefully in our physical world. If you want to build a career in robotics or AI, this is where you want to be. Internships like those at FloLabs International can be a strong entry point to this interdisciplinary field.
@@ -717,7 +720,7 @@ Experiment with lighting conditions to improve accuracy.
 
 Conclusion
 Diving into robotics doesn't need to be daunting. These robotics projects for beginners are designed to spark your curiosity, ease you into hands-on learning, and help you build real-world skills one step at a time. Whether you're following a line, responding to voice commands, or using AI to recognize objects, each project introduces essential robotics concepts in a fun and approachable way.
-If you are inspired by innovation, I suggest you check out what we are doing at [FloLabs International](https://www.flolabs.international), which is experimenting with real-world solutions to robotics and A.I. through experiential learning. Projects like the [Robodog Revolution](https://flolabs.international/projects/) are just simple examples of how beginner-level skills can be taken to the maximum innovative level. So, choose your project, get your components, and start building. You will be amazed at how much you can build, and how much you can learn with minimal tools and a bit of code.
+If you are inspired by innovation, I suggest you check out what we are doing at [FloLabs International](https://www.flolabs.international), which is experimenting with real-world solutions to robotics and A.I. through experiential learning. Projects like the [Robodog Revolution](https://www.flolabs.international/projects) are just simple examples of how beginner-level skills can be taken to the maximum innovative level. So, choose your project, get your components, and start building. You will be amazed at how much you can build, and how much you can learn with minimal tools and a bit of code.
 Are you ready to turn curiosity into creation? Access the tutorials above and get started directly on your hands-on robotics adventure!`,
     relatedArticles: [
       {

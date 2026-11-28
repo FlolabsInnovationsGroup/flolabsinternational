@@ -34,6 +34,7 @@ export default function ProjectsPage() {
             <ProjectCard
               project={project}
               layout="grid"
+              headingLevel="h2"
               showExternalLink
               eagerImage={index < 2}
             />
