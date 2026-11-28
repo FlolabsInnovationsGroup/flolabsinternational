@@ -40,6 +40,8 @@ type HomeSceneProps = {
   centerText?: boolean;
   /** Delay before reveal animation (ms). Defaults to 0 for `id="home"`, 1000 for other scenes. */
   revealDelay?: number;
+  /** Semantic level of the headline; styling is identical. Use "h1" for the page's main scene. */
+  headingLevel?: "h1" | "h2";
 };
 
 export function HomeScene({
@@ -62,7 +64,9 @@ export function HomeScene({
   stackedHeaderAside = false,
   centerText = false,
   revealDelay,
+  headingLevel = "h2",
 }: HomeSceneProps) {
+  const Heading = headingLevel;
   const isGradient = background === "gradient";
   const isHeroScene = id === "home";
   const effectiveRevealDelay = revealDelay ?? (isHeroScene ? 0 : 1000);
@@ -135,7 +139,7 @@ export function HomeScene({
                 />
               </div>
             ) : null}
-            <h2
+            <Heading
               className={`${
                 headlineSharesRow ? "min-w-0 flex-1" : "w-full min-w-0"
               } max-w-full text-balance break-words text-[clamp(1.125rem,3.6vw+0.7rem,1.65rem)] uppercase leading-[1.12] tracking-[0.07em] sm:text-3xl sm:leading-[1.08] sm:tracking-[0.14em] lg:text-4xl lg:tracking-[0.16em] [font-family:var(--font-inter),Arial,Helvetica,sans-serif] ${
@@ -143,7 +147,7 @@ export function HomeScene({
               } text-foreground dark:text-white`}
             >
               {headline}
-            </h2>
+            </Heading>
             {headerAside && !stackedHeaderAside ? (
               <div className="ml-auto shrink-0 self-center">{headerAside}</div>
             ) : null}

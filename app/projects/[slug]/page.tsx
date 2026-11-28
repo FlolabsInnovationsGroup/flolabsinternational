@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { HomeScene } from "@/components/home-scene";
+import { JsonLd } from "@/components/json-ld";
 import {
   ProjectDetailExitLink,
   ProjectPanel,
   ProjectVisitSiteLink,
 } from "@/components/project-panel";
 import { projects } from "@/lib/site-data";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/site-metadata";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -13,6 +15,18 @@ type Props = {
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const project = projects.find((item) => item.slug === slug);
+  if (!project) notFound();
+
+  return pageMetadata({
+    title: project.name,
+    description: project.summary,
+    path: `/projects/${project.slug}`,
+  });
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
@@ -24,10 +38,19 @@ export default async function ProjectDetailPage({ params }: Props) {
   }
 
   return (
+    <>
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Projects", path: "/projects" },
+        { name: project.name, path: `/projects/${project.slug}` },
+      ])}
+    />
     <HomeScene
       id={`project-${project.slug}`}
       background="gradient"
       boldHeadline
+      headingLevel="h1"
       headline={project.name}
       description={project.summary}
       logoSrc={project.logoPath}
@@ -61,5 +84,6 @@ export default async function ProjectDetailPage({ params }: Props) {
         ) : null}
       </div>
     </HomeScene>
+    </>
   );
 }

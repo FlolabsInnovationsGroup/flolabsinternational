@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { HomeScene } from "@/components/home-scene";
+import { JsonLd } from "@/components/json-ld";
 import { CrmApplicationForm } from "@/components/crm-application-form";
 import {
   InternshipContentBlocks,
@@ -11,6 +12,7 @@ import {
   isParsedInternshipDescriptionEmpty,
   parseInternshipContent,
 } from "@/lib/internship-description";
+import { breadcrumbJsonLd, pageMetadata, truncateText } from "@/lib/site-metadata";
 import { getInternship } from "@/lib/strapi";
 import { noWidow } from "@/lib/typography";
 
@@ -32,6 +34,39 @@ function statusBadgeClass(status: string) {
   if (status === "Open") return statusOpenClass;
   if (status === "Closed" || status === "Filled") return statusClosedClass;
   return statusPendingClass;
+}
+
+/** "Neuroscience Intern" -> "Neuroscience Internship"; titles already naming the role stay as is. */
+function internshipTitle(title: string) {
+  const trimmed = title.trim();
+  if (/\bintern$/i.test(trimmed)) return trimmed.replace(/intern$/i, "Internship");
+  if (/\bintern/i.test(trimmed)) return trimmed;
+  return `${trimmed} Internship`;
+}
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  // The page itself redirects this slug to the listing.
+  if (slug === "internships") return {};
+
+  const internship = await getInternship(slug);
+  if (!internship) notFound();
+
+  const descriptionSource =
+    internship.summary ??
+    internship.description ??
+    `Apply for the ${internship.title} internship at FloLabs International.`;
+
+  return pageMetadata({
+    title: internshipTitle(internship.title),
+    // CMS descriptions open with an "Overview" section label; drop it from the snippet.
+    description: truncateText(descriptionSource.replace(/^\s*overview\s*/i, "")),
+    path: `/internships/${internship.slug}`,
+  });
 }
 
 export default async function InternshipDetailPage({
@@ -57,10 +92,19 @@ export default async function InternshipDetailPage({
   const metaParts = [internship.company, internship.schedule].filter(Boolean);
 
   return (
+    <>
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Internships", path: "/internships" },
+        { name: internship.title, path: `/internships/${internship.slug}` },
+      ])}
+    />
     <HomeScene
       id={`internship-${internship.slug}`}
       background="gradient"
       boldHeadline
+      headingLevel="h1"
       headline={internship.title}
       description={
         <>
@@ -147,5 +191,6 @@ export default async function InternshipDetailPage({
         </section>
       </div>
     </HomeScene>
+    </>
   );
 }

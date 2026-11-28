@@ -2,6 +2,12 @@ import { redirect } from 'next/navigation';
 import { Container, Section } from '@/components/layout';
 import { ProfileEditor } from '@/components/profile-editor';
 import { getSessionUser } from '@/lib/application-store';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Your profile',
+  robots: { index: false, follow: false },
+};
 
 export default async function ProfilePage() {
   const viewer = await getSessionUser();

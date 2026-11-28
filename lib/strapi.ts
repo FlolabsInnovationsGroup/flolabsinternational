@@ -24,6 +24,9 @@ export type Internship = {
   summary?: string;
   description?: string;
   hubspotFormId?: string;
+  /** CMS timestamps (ISO 8601), used for sitemap lastmod. */
+  publishedAt?: string;
+  updatedAt?: string;
 };
 
 const collection =
@@ -191,6 +194,8 @@ function mapEntry(raw: unknown, index: number): Internship | null {
     summary: stringOrUndefined(readField(obj, "summary")),
     description: stringOrUndefined(readField(obj, "description")),
     hubspotFormId,
+    publishedAt: stringOrUndefined(readField(obj, "publishedAt")),
+    updatedAt: stringOrUndefined(readField(obj, "updatedAt")),
   };
 }
 

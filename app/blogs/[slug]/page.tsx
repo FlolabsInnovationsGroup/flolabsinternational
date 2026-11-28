@@ -2,12 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogArticleContent } from "@/components/blog-article-content";
 import { HomeScene } from "@/components/home-scene";
+import { JsonLd } from "@/components/json-ld";
 import {
   ProjectDetailExitLink,
   ProjectPanel,
   projectVisitSiteButtonClass,
 } from "@/components/project-panel";
-import { blogPosts } from "@/lib/site-data";
+import { blogPosts, type BlogPost } from "@/lib/site-data";
+import {
+  ORGANIZATION_ID,
+  SITE_NAME,
+  SITE_URL,
+  breadcrumbJsonLd,
+  isoDate,
+  pageMetadata,
+  truncateText,
+} from "@/lib/site-metadata";
 import { noWidow } from "@/lib/typography";
 
 type Props = {
@@ -25,6 +35,59 @@ export function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }));
 }
 
+function postTags(post: BlogPost) {
+  return post.tags.map((tag) => tag.replace(/^#/, ""));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const post = blogPosts.find((item) => item.slug === slug);
+  if (!post) notFound();
+
+  return pageMetadata({
+    title: post.title,
+    description: truncateText(post.excerpt),
+    path: `/blogs/${post.slug}`,
+    openGraph: {
+      type: "article",
+      publishedTime: isoDate(post.date),
+      authors: [post.author],
+      tags: postTags(post),
+    },
+  });
+}
+
+/** Team bylines ("FloLabs ... Team") are the organization; named bylines are people. */
+function authorJsonLd(author: string) {
+  return /team/i.test(author)
+    ? { "@type": "Organization", name: author, url: `${SITE_URL}/about` }
+    : { "@type": "Person", name: author };
+}
+
+function blogPostingJsonLd(post: BlogPost) {
+  const url = `${SITE_URL}/blogs/${post.slug}`;
+  const published = isoDate(post.date);
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    ...(published ? { datePublished: published } : {}),
+    author: authorJsonLd(post.author),
+    publisher: {
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      name: SITE_NAME,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-icon.png` },
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    url,
+    image: `${SITE_URL}/og-image.png`,
+    keywords: postTags(post).join(", "),
+    inLanguage: "en",
+  };
+}
+
 export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
   const post = blogPosts.find((item) => item.slug === slug);
@@ -33,16 +96,30 @@ export default async function BlogDetailPage({ params }: Props) {
     notFound();
   }
 
+  const publishedIso = isoDate(post.date);
+
   return (
+    <>
+    <JsonLd data={blogPostingJsonLd(post)} />
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Blogs", path: "/blogs" },
+        { name: post.title, path: `/blogs/${post.slug}` },
+      ])}
+    />
     <HomeScene
       id={`blog-${post.slug}`}
       background="gradient"
       boldHeadline
+      headingLevel="h1"
       headline={post.title}
       description={
         <div className="space-y-3">
           <p className={blogMetaClass}>{post.author}</p>
-          <p className={blogMetaClass}>{post.date}</p>
+          <p className={blogMetaClass}>
+            {publishedIso ? <time dateTime={publishedIso}>{post.date}</time> : post.date}
+          </p>
           {post.tags.length > 0 ? (
             <div className="flex flex-wrap gap-2 pt-1">
               {post.tags.map((tag) => (
@@ -106,5 +183,6 @@ export default async function BlogDetailPage({ params }: Props) {
         ) : null}
       </div>
     </HomeScene>
+    </>
   );
 }

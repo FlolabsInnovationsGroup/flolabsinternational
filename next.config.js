@@ -31,6 +31,16 @@ pushUniqueHostname(remotePatterns, process.env.CONTENT_STRAPI_URL);
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: { remotePatterns },
+  async headers() {
+    return [
+      {
+        // The Vercel alias serves a duplicate of www.flolabs.international; keep it out of indexes.
+        source: "/:path*",
+        has: [{ type: "host", value: "flolabsinternational.vercel.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

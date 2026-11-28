@@ -1,17 +1,32 @@
-import { Metadata } from "next";
 import { Container, Section } from "@/components/layout";
+import { JsonLd } from "@/components/json-ld";
+import { ORGANIZATION_ID, SITE_URL, pageMetadata } from "@/lib/site-metadata";
 import { getSiteSettings } from "@/lib/strapi";
 
-export const metadata: Metadata = {
-  title: "Contact Us | FloLabs Innovations Group",
-  description:
-    "Get in touch with FloLabs Innovations Group. Contact us for inquiries about internships, projects, and collaborations.",
+const contactDescription =
+  "Get in touch with FloLabs Innovations Group. Contact us for inquiries about internships, projects, and collaborations.";
+
+export const metadata = pageMetadata({
+  title: "Contact Us",
+  description: contactDescription,
+  path: "/contact",
+});
+
+const contactJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  url: `${SITE_URL}/contact`,
+  name: "Contact FloLabs International",
+  description: contactDescription,
+  about: { "@id": ORGANIZATION_ID },
+  isPartOf: { "@id": `${SITE_URL}/#website` },
 };
 
 export default async function ContactPage() {
   const siteSettings = await getSiteSettings();
   return (
     <>
+      <JsonLd data={contactJsonLd} />
       {/* Hero Section */}
       <Section className="flo-blue-section pt-32 pb-16">
         <Container>

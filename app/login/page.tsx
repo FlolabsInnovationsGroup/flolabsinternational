@@ -4,6 +4,12 @@ import { LoginForm } from '@/components/login-form';
 import { ForgotPasswordForm } from '@/components/forgot-password-form';
 import { ResetPasswordForm } from '@/components/reset-password-form';
 import { getSessionUser } from '@/lib/application-store';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Sign in',
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ forgot?: string; reset?: string }> }) {
   const viewer = await getSessionUser();

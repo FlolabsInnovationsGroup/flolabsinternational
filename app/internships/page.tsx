@@ -2,7 +2,15 @@ import { HomeScene } from "@/components/home-scene";
 import { InternshipCard } from "@/components/internship-card";
 import { projectPanelShellClass } from "@/components/project-panel";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { pageMetadata } from "@/lib/site-metadata";
 import { getAllInternships, type Internship } from "@/lib/strapi";
+
+export const metadata = pageMetadata({
+  title: "AI and Robotics Internships",
+  description:
+    "Browse open AI, robotics, engineering and marketing internships at FloLabs International and apply online.",
+  path: "/internships",
+});
 
 export const revalidate = 60;
 
@@ -38,6 +46,7 @@ export default async function InternshipsListPage() {
       id="internships"
       background="gradient"
       boldHeadline
+      headingLevel="h1"
       headline="Internship Positions"
       description={
         <>

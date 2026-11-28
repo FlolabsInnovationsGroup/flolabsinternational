@@ -2,9 +2,64 @@ import { HomePageProjectsCarousel } from "@/components/home-page-projects-carous
 import { HomeScene } from "@/components/home-scene";
 import { HomeSceneCtaLink } from "@/components/home-scene-cta-link";
 import { projectPanelHeroShellClass } from "@/components/project-panel";
+import { JsonLd } from "@/components/json-ld";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { noWidow } from "@/lib/typography";
 import { methodology, projects, verticals } from "@/lib/site-data";
+import {
+  ORGANIZATION_ID,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  WEBSITE_ID,
+  pageMetadata,
+} from "@/lib/site-metadata";
+
+export const metadata = pageMetadata({ description: SITE_DESCRIPTION, path: "/" });
+
+/** Organization + WebSite entities; only facts shown on the site (footer social links, contact email). */
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      name: SITE_NAME,
+      alternateName: "FloLabs Innovations Group",
+      url: `${SITE_URL}/`,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/apple-icon.png`,
+      },
+      image: `${SITE_URL}/og-image.png`,
+      description: SITE_DESCRIPTION,
+      email: "info@flolabs.international",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "info@flolabs.international",
+        url: `${SITE_URL}/contact`,
+      },
+      sameAs: [
+        "https://www.linkedin.com/company/flolabs-innovation/",
+        "https://www.youtube.com/@flolabsinnovation",
+        "https://www.facebook.com/people/Flo-Labs-RD/61572285432918/",
+        "https://www.instagram.com/flolabsinnovations/",
+        "https://www.tiktok.com/@flomadlabs",
+        "https://www.reddit.com/user/FloLabs_Innovations/",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      publisher: { "@id": ORGANIZATION_ID },
+      inLanguage: "en",
+    },
+  ],
+};
 
 const unsplash = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=2400`;
@@ -23,8 +78,10 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={homeJsonLd} />
       <HomeScene
         id="home"
+        headingLevel="h1"
         headline="Advanced AI and robotics for the next generation"
         description="FloLabs International is an incubator launching ambitious projects across AI and robotics, pairing experiential learning with real venture execution."
         imageSrc={homepageBg("hero-advanced.jpg")}

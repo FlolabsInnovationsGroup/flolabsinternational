@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { blogPosts, projects } from "@/lib/site-data";
 import { SITE_URL } from "@/lib/site-metadata";
-import { getAllInternships } from "@/lib/strapi";
+import { getAllInternships, type Internship } from "@/lib/strapi";
 
 export const revalidate = 3600;
 
@@ -18,30 +18,28 @@ function parseDate(value: string | undefined): Date | undefined {
   return new Date(Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()));
 }
 
+function parseTimestamp(value: string | undefined): Date | undefined {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
+function latest(dates: (Date | undefined)[]): Date | undefined {
+  const valid = dates.filter((d): d is Date => Boolean(d));
+  if (valid.length === 0) return undefined;
+  return new Date(Math.max(...valid.map((d) => d.getTime())));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const internships = await getAllInternships().catch(() => []);
+  const internships: Internship[] = await getAllInternships().catch((error: unknown) => {
+    console.error("[sitemap] getAllInternships failed; internship URLs omitted", error);
+    return [];
+  });
   const seenInternshipSlugs = new Set<string>();
-
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: pageUrl("/"), changeFrequency: "weekly", priority: 1 },
-    { url: pageUrl("/about"), changeFrequency: "monthly", priority: 0.8 },
-    { url: pageUrl("/projects"), changeFrequency: "weekly", priority: 0.9 },
-    { url: pageUrl("/internships"), changeFrequency: "daily", priority: 0.9 },
-    { url: pageUrl("/blogs"), changeFrequency: "weekly", priority: 0.8 },
-    { url: pageUrl("/contact"), changeFrequency: "monthly", priority: 0.7 },
-  ];
-
-  const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: pageUrl(`/projects/${project.slug}`),
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
 
   const blogPages: MetadataRoute.Sitemap = blogPosts.map((post) => ({
     url: pageUrl(`/blogs/${post.slug}`),
     lastModified: parseDate(post.date),
-    changeFrequency: "monthly",
-    priority: 0.7,
   }));
 
   const internshipPages: MetadataRoute.Sitemap = internships.flatMap((internship) => {
@@ -49,14 +47,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!slug || seenInternshipSlugs.has(slug)) return [];
     seenInternshipSlugs.add(slug);
 
+    const lastModified = parseTimestamp(internship.updatedAt ?? internship.publishedAt);
     return [
       {
         url: pageUrl(`/internships/${slug}`),
-        changeFrequency: "weekly" as const,
-        priority: internship.status === "Open" || internship.status === "Closing Soon" ? 0.8 : 0.5,
+        ...(lastModified ? { lastModified } : {}),
       },
     ];
   });
+
+  // Listing pages change when their content does: use the newest item date we actually know.
+  const latestBlog = latest(blogPages.map((p) => p.lastModified as Date | undefined));
+  const latestInternship = latest(internshipPages.map((p) => p.lastModified as Date | undefined));
+
+  const staticPages: MetadataRoute.Sitemap = [
+    { url: pageUrl("/") },
+    { url: pageUrl("/about") },
+    { url: pageUrl("/projects") },
+    { url: pageUrl("/internships"), ...(latestInternship ? { lastModified: latestInternship } : {}) },
+    { url: pageUrl("/blogs"), ...(latestBlog ? { lastModified: latestBlog } : {}) },
+    { url: pageUrl("/contact") },
+  ];
+
+  const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
+    url: pageUrl(`/projects/${project.slug}`),
+  }));
 
   return [...staticPages, ...projectPages, ...blogPages, ...internshipPages];
 }

@@ -2,6 +2,14 @@ import { BlogCard } from "@/components/blog-card";
 import { HomeScene } from "@/components/home-scene";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { blogPosts } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/site-metadata";
+
+export const metadata = pageMetadata({
+  title: "Blog: AI, Robotics and Internship Insights",
+  description:
+    "Explore AI breakthroughs, internships, and emerging tech trends, written for students, professionals, and curious minds ready to stay ahead.",
+  path: "/blogs",
+});
 
 export default function BlogsPage() {
   return (
@@ -9,6 +17,7 @@ export default function BlogsPage() {
       id="blogs"
       background="gradient"
       boldHeadline
+      headingLevel="h1"
       headline="Blogs"
       description="Explore AI breakthroughs, internships, and emerging tech trends, written for students, professionals, and curious minds ready to stay ahead."
     >
