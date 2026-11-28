@@ -25,7 +25,13 @@ const homeJsonLd = {
       "@type": "Organization",
       "@id": ORGANIZATION_ID,
       name: SITE_NAME,
-      alternateName: "FloLabs Innovations Group",
+      // The footer reads "FloLabs International | a FloLabs Innovations Group project" and links
+      // the group's own site, so the group is the parent, not another name for this organization.
+      parentOrganization: {
+        "@type": "Organization",
+        name: "FloLabs Innovations Group",
+        url: "https://www.flolabsinnovations.com/",
+      },
       url: `${SITE_URL}/`,
       logo: {
         "@type": "ImageObject",
