@@ -49,10 +49,22 @@ export const siteMetadata = {
 /** Search results cut titles at roughly 60 characters. */
 const MAX_TITLE_LENGTH = 60;
 
+/** Brand suffix for titles where the full site name would not fit. */
+const SHORT_BRAND = "FloLabs";
+
+/** "Title | FloLabs International", else "Title | FloLabs", else the bare title, whichever fits first. */
+function brandedPageTitle(title: string): string {
+  for (const brand of [SITE_NAME, SHORT_BRAND]) {
+    const branded = `${title} | ${brand}`;
+    if (branded.length <= MAX_TITLE_LENGTH) return branded;
+  }
+  return title;
+}
+
 type PageMetadataInput = {
   /**
-   * Page title without the brand suffix (the root template adds it). Omit for the home page.
-   * The suffix is dropped when it would push the title past MAX_TITLE_LENGTH.
+   * Page title without the brand suffix (added here). Omit for the home page.
+   * The suffix is shortened, then dropped, when it would push the title past MAX_TITLE_LENGTH.
    */
   title?: string;
   description: string;
@@ -70,12 +82,10 @@ export function pageMetadata({
   openGraph,
   robots,
 }: PageMetadataInput): Metadata {
-  const brandedTitle = title ? `${title} | ${SITE_NAME}` : SITE_TITLE;
-  const keepBrand = !title || brandedTitle.length <= MAX_TITLE_LENGTH;
-  const fullTitle = keepBrand ? brandedTitle : title;
+  const fullTitle = title ? brandedPageTitle(title) : SITE_TITLE;
 
   return {
-    ...(title ? { title: keepBrand ? title : { absolute: title } } : {}),
+    ...(title ? { title: { absolute: fullTitle } } : {}),
     description,
     alternates: { canonical: path },
     openGraph: {

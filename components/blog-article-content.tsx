@@ -170,16 +170,20 @@ export function BlogArticleContent({ post }: BlogArticleContentProps) {
   let inNumberedProjectSection = false;
 
   const headingClassByLevel = { 2: headingH2Class, 3: headingH3Class, 4: headingH4Class } as const;
-  // The post title above the article is the page h1.
-  let outlineLevel = 1;
+  // Content levels of the headings still open above the current one. The post title above the
+  // article is the page h1, so the first open heading renders as h2.
+  const openHeadingLevels: number[] = [];
   /**
-   * Looks and spacing follow the content's own level (`data-heading`). The tag never goes more
-   * than one level below the previous heading (h1 -> h3 renders as h1 -> h2), so the page
-   * outline has no skipped levels.
+   * Looks and spacing follow the content's own level (`data-heading`). The tag is the heading's
+   * depth in the outline, so levels never skip (h1 -> h3 renders as h1 -> h2) and headings of
+   * the same level under the same parent share a tag.
    */
   const pushHeading = (key: string, level: 2 | 3 | 4, children: ReactNode) => {
-    outlineLevel = Math.min(level, outlineLevel + 1);
-    const Tag = `h${outlineLevel}` as "h2" | "h3" | "h4";
+    while (openHeadingLevels.length > 0 && openHeadingLevels[openHeadingLevels.length - 1] >= level) {
+      openHeadingLevels.pop();
+    }
+    openHeadingLevels.push(level);
+    const Tag = `h${openHeadingLevels.length + 1}` as "h2" | "h3" | "h4";
     articleNodes.push(
       <Tag key={key} data-heading={`h${level}`} className={headingClassByLevel[level]}>
         {children}
